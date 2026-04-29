@@ -1,0 +1,17 @@
+{
+  "name": "oRIGIN",
+  "short_name": "oRIGIN",
+  "description": "Where your track record begins.",
+  "start_url": "/feed",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#0a0a0f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}

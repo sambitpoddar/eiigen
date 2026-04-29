@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# oRIGIN
 
-## Getting Started
+**Where your track record begins.**
 
-First, run the development server:
+The first social network built on verified human judgment. Make public
+predictions, commitments, and recommendations. The community resolves them.
+Over time, you build something AI can't fake — a public, verifiable record
+of being right.
+
+## Stack
+
+- **Next.js 14** (App Router) + **TypeScript** + **Tailwind v4**
+- **shadcn/ui** for primitives, **Framer Motion** for micro-interactions
+- **Supabase** (Postgres + Auth + RLS) — optional, app falls back to a
+  clickable in-memory demo if credentials are missing
+- **Upstash Redis** — optional, for rate limits and cached leaderboards
+- Everything fits comfortably in free tiers at early scale
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+No environment variables required. The app boots in **demo mode** with an
+in-memory store and seed data — good for clicking around, sharing a preview
+link, or demoing to your first users.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Going live (Supabase)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Supabase project at https://supabase.com/dashboard
+2. Copy `.env.example` → `.env.local` and fill in:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+3. Open the SQL editor and paste `supabase/migrations/0001_init.sql`
+4. (Optional) Enable Google/GitHub providers in **Authentication → Providers**
+5. `pnpm dev` — the app will now persist data and use real auth
 
-## Learn More
+## Upstash (optional)
 
-To learn more about Next.js, take a look at the following resources:
+Create a Redis DB at https://console.upstash.com and set:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+UPSTASH_REDIS_REST_URL=...
+UPSTASH_REDIS_REST_TOKEN=...
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The app uses it for rate-limiting and leaderboard caching.
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/
+    (app)/            App-shell pages (feed, profile, leaderboard, ...)
+    actions/          Server actions
+    page.tsx          Landing page
+  components/
+    app-shell/        Sidebar + bottom nav
+    claim/            Post/compose/vote/thread UI
+    profile/          Track record + follow + editor
+    ui/               shadcn primitives
+  lib/
+    db.ts             Unified data access (demo or Supabase)
+    demo/             In-memory store + seed
+    supabase/         Supabase client factories
+    reputation.ts     Wilson score + calibration tiers
+    constants.ts      Categories, claim types, etc.
+supabase/
+  migrations/
+    0001_init.sql     Full schema + RLS + triggers
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying
+
+Deploys cleanly to Vercel with zero config. Add the `.env.local` vars in
+the Vercel project's **Settings → Environment Variables**.
+
+## License
+
+MIT
