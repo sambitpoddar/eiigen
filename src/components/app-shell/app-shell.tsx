@@ -10,14 +10,17 @@ import {
 import { BrandMark, Wordmark } from "@/components/brand";
 import { SidebarNav } from "./sidebar-nav";
 import { BottomNav } from "./bottom-nav";
-import { getCurrentProfile } from "@/lib/db";
+import { getCurrentProfile, unreadNotificationsCount } from "@/lib/db";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { initials } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
-  const me = await getCurrentProfile();
+  const [me, unread] = await Promise.all([
+    getCurrentProfile(),
+    unreadNotificationsCount(),
+  ]);
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -33,7 +36,14 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
               <Link href="/search"><Search /></Link>
             </Button>
             <Button variant="ghost" size="icon-sm" asChild aria-label="Notifications">
-              <Link href="/notifications"><Bell /></Link>
+              <Link href="/notifications" className="relative">
+                <Bell />
+                {unread > 0 ? (
+                  <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-semibold text-destructive-foreground">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                ) : null}
+              </Link>
             </Button>
             <ThemeToggle />
           </div>

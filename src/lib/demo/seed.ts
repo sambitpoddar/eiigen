@@ -1,4 +1,18 @@
-import type { Claim, Comment, Profile, Vote } from "@/lib/types";
+import type {
+  Claim,
+  Comment,
+  DailyPrompt,
+  Notification,
+  Profile,
+  Vote,
+} from "@/lib/types";
+
+// Seed claims may omit the engagement-only fields; the store adds defaults.
+type SeedClaim = Omit<Claim, "views_count" | "watchers_count" | "reactions"> & {
+  views_count?: number;
+  watchers_count?: number;
+  reactions?: Claim["reactions"];
+};
 
 // Deterministic seed data for the demo / public prototype. All ids are
 // stable so the seed is reproducible across requests.
@@ -93,7 +107,7 @@ export const seedProfiles: Profile[] = [
   },
 ];
 
-export const seedClaims: Claim[] = [
+export const seedClaims: SeedClaim[] = [
   {
     id: "c_1",
     author_id: "u_jin",
@@ -134,7 +148,7 @@ export const seedClaims: Claim[] = [
     id: "c_3",
     author_id: "u_dev",
     type: "commitment",
-    title: "I will ship oRIGIN's mobile app to TestFlight by July 1.",
+    title: "I will ship eiign's mobile app to TestFlight by July 1.",
     body: "Track-record social network. PWA first, native shell second.",
     category: "startups",
     evidence_url: null,
@@ -320,3 +334,57 @@ export const seedComments: Comment[] = [
 ];
 
 export const seedVotes: Vote[] = [];
+
+export const seedDailyPrompts: DailyPrompt[] = [
+  {
+    id: "p_today",
+    date: new Date().toISOString().slice(0, 10),
+    body: "What's the call you're most willing to be wrong about in public?",
+    category: "tech",
+  },
+  {
+    id: "p_y1",
+    date: new Date(NOW - 86_400_000).toISOString().slice(0, 10),
+    body: "Predict one thing that will surprise everyone in your field by July.",
+    category: "tech",
+  },
+  {
+    id: "p_y2",
+    date: new Date(NOW - 2 * 86_400_000).toISOString().slice(0, 10),
+    body: "Recommend one thing under $20 that paid back its cost ten times over.",
+    category: "personal",
+  },
+];
+
+export const seedNotifications: Notification[] = [
+  {
+    id: "n_1",
+    user_id: "u_you",
+    kind: "follow",
+    actor_id: "u_jin",
+    claim_id: null,
+    body: "Jin Watanabe followed you",
+    read: false,
+    created_at: day(-1),
+  },
+  {
+    id: "n_2",
+    user_id: "u_you",
+    kind: "comment",
+    actor_id: "u_amelia",
+    claim_id: "c_1",
+    body: "Amelia Park commented on a call you're watching",
+    read: false,
+    created_at: day(-2),
+  },
+  {
+    id: "n_3",
+    user_id: "u_you",
+    kind: "trending",
+    actor_id: null,
+    claim_id: "c_4",
+    body: "A call you watched is trending in Campus today",
+    read: true,
+    created_at: day(-3),
+  },
+];

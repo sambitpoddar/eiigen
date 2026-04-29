@@ -1,14 +1,25 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import dynamicImport from "next/dynamic";
 import { ArrowLeft, Clock, ExternalLink } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClaimInteractionBar } from "@/components/claim/claim-interaction-bar";
-import { CommentThread } from "@/components/claim/comment-thread";
-import { VotePanel } from "@/components/claim/vote-panel";
+import { WatchButton } from "@/components/watch-button";
 import { CATEGORIES, CLAIM_TYPE_LABEL } from "@/lib/constants";
-import { getClaim, listComments, getCurrentProfile } from "@/lib/db";
+import { getClaim, listComments, getCurrentProfile, recordView } from "@/lib/db";
+import { CommentsSkeleton } from "@/components/skeleton/leaderboard-skeleton";
+
+// Lazy-load heavy interactive components below the fold.
+const VotePanel = dynamicImport(
+  () => import("@/components/claim/vote-panel").then((m) => m.VotePanel),
+  { ssr: false, loading: () => <div className="h-32 animate-pulse rounded-xl bg-muted/40" /> },
+);
+const CommentThread = dynamicImport(
+  () => import("@/components/claim/comment-thread").then((m) => m.CommentThread),
+  { ssr: false, loading: () => <CommentsSkeleton /> },
+);
 import {
   cn,
   initials,
@@ -47,6 +58,8 @@ export default async function ClaimDetailPage({
     getCurrentProfile(),
   ]);
   if (!claim) notFound();
+  // Best-effort server-side view (uniques in demo store).
+  await recordView(id);
 
   const category = CATEGORIES.find((c) => c.id === claim.category);
   const due = timeUntil(claim.resolve_by);
@@ -152,12 +165,17 @@ export default async function ClaimDetailPage({
           ) : null}
         </div>
 
-        <div className="border-t border-border bg-card/50 px-5 py-3 md:px-7">
+        <div className="flex flex-wrap items-center gap-3 border-t border-border bg-card/50 px-5 py-3 md:px-7">
           <ClaimInteractionBar
             claimId={claim.id}
             cheersCount={claim.cheers_count}
             commentsCount={claim.comments_count}
             initialCheered={claim.viewer_cheered ?? false}
+          />
+          <WatchButton
+            claimId={claim.id}
+            initiallyWatching={claim.viewer_watching ?? false}
+            initialCount={claim.watchers_count}
           />
         </div>
       </article>

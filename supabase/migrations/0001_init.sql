@@ -1,4 +1,4 @@
--- oRIGIN initial schema
+-- eiign initial schema
 -- Apply via `supabase db push` or paste into the Supabase SQL editor.
 
 create extension if not exists "pgcrypto";

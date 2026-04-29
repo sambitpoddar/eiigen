@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ClaimCard } from "@/components/claim/claim-card";
 import { FollowButton } from "@/components/profile/follow-button";
 import { TrackRecord } from "@/components/profile/track-record";
+import { ShareProfileButton } from "@/components/profile/share-profile";
 import {
   getProfileByHandle,
   listClaims,
@@ -24,7 +25,21 @@ export async function generateMetadata({
   const { handle } = await params;
   const p = await getProfileByHandle(handle);
   if (!p) return { title: "Not found" };
-  return { title: `${p.display_name} (@${p.handle})` };
+  const og = `/og/profile/${p.handle}`;
+  return {
+    title: `${p.display_name} (@${p.handle})`,
+    description: `${p.display_name}'s track record on eiign — ${p.resolved_count} resolved calls.`,
+    openGraph: {
+      title: `${p.display_name} on eiign`,
+      description: `${p.resolved_count} resolved calls. See the receipts.`,
+      images: [{ url: og, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${p.display_name} on eiign`,
+      images: [og],
+    },
+  };
 }
 
 export default async function ProfilePage({
@@ -36,11 +51,12 @@ export default async function ProfilePage({
   const profile = await getProfileByHandle(handle);
   if (!profile) notFound();
 
-  const [claims, me, following] = await Promise.all([
+  const [claimsPage, me, following] = await Promise.all([
     listClaims({ authorId: profile.id, limit: 50 }),
     getCurrentProfile(),
     isFollowing(profile.id),
   ]);
+  const claims = claimsPage.items;
 
   const isSelf = me?.id === profile.id;
 
@@ -76,6 +92,7 @@ export default async function ProfilePage({
               <div className="text-sm text-muted-foreground">@{profile.handle}</div>
             </div>
             <div className="flex items-center gap-2">
+              <ShareProfileButton handle={profile.handle} />
               {isSelf ? (
                 <Button asChild variant="outline" size="sm">
                   <Link href="/me">Edit profile</Link>

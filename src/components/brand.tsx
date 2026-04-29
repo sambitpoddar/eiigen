@@ -22,8 +22,8 @@ export function Wordmark({
         className,
       )}
     >
-      <span className="font-serif italic font-normal">o</span>
-      <span className="font-sans font-bold">RIGIN</span>
+      <span className="font-serif italic font-normal">ei</span>
+      <span className="font-sans font-bold lowercase">ign</span>
     </span>
   );
 }
@@ -37,7 +37,7 @@ export function BrandMark({ className }: { className?: string }) {
       )}
       aria-hidden
     >
-      <span className="text-base font-serif italic">o</span>
+      <span className="text-base font-serif italic">e</span>
     </span>
   );
 }

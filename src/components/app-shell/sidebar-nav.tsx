@@ -20,7 +20,7 @@ const ITEMS = [
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/search", label: "Search", icon: Search },
   { href: "/me", label: "My receipts", icon: UserIcon },
-  { href: "/about", label: "About oRIGIN", icon: Sparkles },
+  { href: "/about", label: "About eiign", icon: Sparkles },
 ] as const;
 
 export function SidebarNav() {

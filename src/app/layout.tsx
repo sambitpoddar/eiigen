@@ -28,8 +28,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "oRIGIN — Where your track record begins",
-    template: "%s · oRIGIN",
+    default: "eiign — Where your track record begins",
+    template: "%s · eiign",
   },
   description:
     "The first social network built on verified human judgment. Make public predictions, commitments and recommendations. Build a track record the internet can trust.",
@@ -41,16 +41,16 @@ export const metadata: Metadata = {
     "judgment",
     "calibration",
   ],
-  applicationName: "oRIGIN",
+  applicationName: "eiign",
   openGraph: {
-    title: "oRIGIN — Where your track record begins",
+    title: "eiign — Where your track record begins",
     description:
       "Make public predictions, commitments and recommendations. Build a track record the internet can trust.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "oRIGIN",
+    title: "eiign",
     description: "Where your track record begins.",
   },
   manifest: "/manifest.webmanifest",

@@ -14,7 +14,7 @@ export default async function DiscoverPage({
 }) {
   const sp = (await searchParams) ?? {};
   const category = CATEGORIES.find((c) => c.id === sp.category)?.id;
-  const claims = await listClaims({ tab: "hot", category, limit: 40 });
+  const claims = (await listClaims({ tab: "trending", category, limit: 40 })).items;
 
   return (
     <div className="mx-auto max-w-3xl">

@@ -21,6 +21,8 @@ export type Profile = {
   streak: number;
 };
 
+export type ReactionKind = "cheer" | "fire" | "brain" | "eyes";
+
 export type Claim = {
   id: string;
   author_id: string;
@@ -39,6 +41,9 @@ export type Claim = {
   votes_unclear: number;
   comments_count: number;
   cheers_count: number;
+  views_count: number;
+  watchers_count: number;
+  reactions: Record<ReactionKind, number>;
 };
 
 export type ClaimWithAuthor = Claim & {
@@ -54,6 +59,8 @@ export type ClaimWithAuthor = Claim & {
   >;
   viewer_voted?: VoteVerdict | null;
   viewer_cheered?: boolean;
+  viewer_reactions?: ReactionKind[];
+  viewer_watching?: boolean;
 };
 
 export type Vote = {
@@ -89,4 +96,35 @@ export type LeaderboardRow = {
   accuracy: number; // 0..1
   streak: number;
   rank: number;
+};
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  kind:
+    | "vote"
+    | "comment"
+    | "follow"
+    | "resolved_true"
+    | "resolved_false"
+    | "watch_resolved"
+    | "streak"
+    | "trending";
+  actor_id: string | null;
+  claim_id: string | null;
+  body: string;
+  read: boolean;
+  created_at: string;
+};
+
+export type DailyPrompt = {
+  id: string;
+  date: string; // YYYY-MM-DD
+  body: string;
+  category: CategoryId;
+};
+
+export type FeedPage = {
+  items: ClaimWithAuthor[];
+  next_cursor: string | null;
 };
