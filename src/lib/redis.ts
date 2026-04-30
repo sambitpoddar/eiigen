@@ -53,3 +53,25 @@ export async function cached<T>(
   }
   return value;
 }
+
+// ---------- search cache ----------
+
+export async function getCachedSearch<T = unknown>(q: string): Promise<T | null> {
+  const r = getRedis();
+  if (!r) return null;
+  try {
+    return (await r.get<T>(`search:${q.toLowerCase()}`)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setCachedSearch(q: string, value: unknown): Promise<void> {
+  const r = getRedis();
+  if (!r) return;
+  try {
+    await r.set(`search:${q.toLowerCase()}`, value, { ex: 30 });
+  } catch {
+    // ignore
+  }
+}

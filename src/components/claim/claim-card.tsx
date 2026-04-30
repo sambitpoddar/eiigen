@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useTransition, useState } from "react";
-import { Heart, MessageSquare, Clock, ExternalLink } from "lucide-react";
+import { Heart, MessageSquare, Clock, ExternalLink, Eye } from "lucide-react";
 import { motion } from "framer-motion";
-import type { ClaimWithAuthor } from "@/lib/types";
-import { CATEGORIES, CLAIM_TYPE_LABEL } from "@/lib/constants";
+import type { ClaimWithAuthor, ReactionKind } from "@/lib/types";
+import { CATEGORIES, CLAIM_TYPE_LABEL, REACTIONS } from "@/lib/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn, initials, relativeTime, compactNumber, timeUntil } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { toggleCheerAction } from "@/app/actions/claims";
+import { toggleCheerAction, toggleReactionAction } from "@/app/actions/claims";
 import { toast } from "sonner";
 import { formatAccuracy } from "@/lib/reputation";
 
@@ -48,13 +48,23 @@ const STATUS_LABEL: Record<string, string> = {
 export function ClaimCard({
   claim,
   compact,
+  priority,
 }: {
   claim: ClaimWithAuthor;
   compact?: boolean;
+  priority?: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const [optimisticCheered, setOptimisticCheered] = useState(claim.viewer_cheered ?? false);
   const [optimisticCount, setOptimisticCount] = useState(claim.cheers_count);
+  const [reactionState, setReactionState] = useState<{
+    counts: Record<ReactionKind, number>;
+    mine: Set<ReactionKind>;
+  }>(() => ({
+    counts: { ...claim.reactions },
+    mine: new Set(claim.viewer_reactions ?? []),
+  }));
+  void priority;
 
   const category = CATEGORIES.find((c) => c.id === claim.category);
   const due = timeUntil(claim.resolve_by);
@@ -69,12 +79,33 @@ export function ClaimCard({
       try {
         await toggleCheerAction(claim.id);
       } catch {
-        // revert
         setOptimisticCheered((c) => {
           const next = !c;
           setOptimisticCount((n) => Math.max(0, n + (next ? 1 : -1)));
           return next;
         });
+        toast.error("Couldn't save reaction");
+      }
+    });
+  }
+
+  function onReact(kind: ReactionKind) {
+    setReactionState((prev) => {
+      const mine = new Set(prev.mine);
+      const counts = { ...prev.counts };
+      if (mine.has(kind)) {
+        mine.delete(kind);
+        counts[kind] = Math.max(0, counts[kind] - 1);
+      } else {
+        mine.add(kind);
+        counts[kind] = counts[kind] + 1;
+      }
+      return { mine, counts };
+    });
+    startTransition(async () => {
+      try {
+        await toggleReactionAction(claim.id, kind);
+      } catch {
         toast.error("Couldn't save reaction");
       }
     });
@@ -215,13 +246,39 @@ export function ClaimCard({
               <MessageSquare className="h-3.5 w-3.5" />
               <span className="tabular-nums">{compactNumber(claim.comments_count)}</span>
             </Link>
-            {claim.status === "open" ? null : (
-              <span className="ml-auto inline-flex items-center gap-1 text-[11px]">
-                <span className="tabular-nums">
+            <div className="hidden items-center gap-0.5 sm:flex">
+              {REACTIONS.filter((r) => r.kind !== "cheer").map((r) => {
+                const on = reactionState.mine.has(r.kind);
+                const n = reactionState.counts[r.kind] ?? 0;
+                return (
+                  <button
+                    key={r.kind}
+                    type="button"
+                    onClick={() => onReact(r.kind)}
+                    disabled={isPending}
+                    aria-pressed={on}
+                    aria-label={r.label}
+                    title={r.label}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs transition-colors hover:bg-secondary",
+                      on && "bg-secondary text-foreground",
+                    )}
+                  >
+                    <span className={cn("text-sm leading-none", on && "scale-110")}>{r.emoji}</span>
+                    {n > 0 ? <span className="tabular-nums text-[10px]">{compactNumber(n)}</span> : null}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="ml-auto inline-flex items-center gap-1 text-[11px] tabular-nums">
+              <Eye className="h-3 w-3" />
+              {compactNumber(claim.views_count)}
+              {claim.status !== "open" ? (
+                <span className="ml-2">
                   {claim.votes_true}/{claim.votes_true + claim.votes_false} voted true
                 </span>
-              </span>
-            )}
+              ) : null}
+            </span>
           </div>
         </div>
       </div>

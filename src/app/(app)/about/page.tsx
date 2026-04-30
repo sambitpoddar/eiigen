@@ -3,7 +3,7 @@ import { ArrowRight, ShieldCheck, Trophy, Flame, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/brand";
 
-export const metadata = { title: "About oRIGIN" };
+export const metadata = { title: "About eiign" };
 
 export default function AboutPage() {
   return (

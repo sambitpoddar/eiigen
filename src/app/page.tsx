@@ -9,10 +9,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { initials } from "@/lib/utils";
 
 export default async function LandingPage() {
-  const [hot, top] = await Promise.all([
-    listClaims({ tab: "hot", limit: 4 }),
+  const [hotPage, top] = await Promise.all([
+    listClaims({ tab: "trending", limit: 4 }),
     leaderboard({ limit: 5 }),
   ]);
+  const hot = hotPage.items;
 
   return (
     <main className="min-h-dvh bg-background">

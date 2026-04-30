@@ -48,7 +48,7 @@ export function ClaimInteractionBar({
         : `/c/${claimId}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "oRIGIN receipt", url });
+        await navigator.share({ title: "eiign receipt", url });
         return;
       } catch {
         // ignore

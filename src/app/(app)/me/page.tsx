@@ -13,7 +13,7 @@ export const metadata = { title: "My receipts" };
 export default async function MePage() {
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
-  const claims = await listClaims({ authorId: me.id, limit: 50 });
+  const claims = (await listClaims({ authorId: me.id, limit: 50 })).items;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

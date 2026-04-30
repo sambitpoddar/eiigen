@@ -5,12 +5,21 @@ import { z } from "zod";
 import {
   createClaim,
   toggleCheer,
+  toggleReaction,
+  toggleWatch,
   createComment,
   castVote,
   toggleFollow,
   updateCurrentProfile,
+  recordView,
+  markAllNotificationsRead,
 } from "@/lib/db";
-import { CATEGORIES, CLAIM_TYPES, VOTE_VERDICTS } from "@/lib/constants";
+import {
+  CATEGORIES,
+  CLAIM_TYPES,
+  VOTE_VERDICTS,
+} from "@/lib/constants";
+import type { ReactionKind } from "@/lib/types";
 
 const newClaimSchema = z.object({
   type: z.enum(CLAIM_TYPES),
@@ -41,6 +50,30 @@ export async function toggleCheerAction(claimId: string) {
   const r = await toggleCheer(claimId);
   revalidatePath(`/c/${claimId}`);
   return r;
+}
+
+export async function toggleReactionAction(
+  claimId: string,
+  kind: ReactionKind,
+) {
+  const r = await toggleReaction(claimId, kind);
+  revalidatePath(`/c/${claimId}`);
+  return r;
+}
+
+export async function toggleWatchAction(claimId: string) {
+  const r = await toggleWatch(claimId);
+  revalidatePath(`/c/${claimId}`);
+  return r;
+}
+
+export async function recordViewAction(claimId: string) {
+  await recordView(claimId);
+}
+
+export async function markNotificationsReadAction() {
+  await markAllNotificationsRead();
+  revalidatePath("/notifications");
 }
 
 export async function createCommentAction(claimId: string, body: string) {
